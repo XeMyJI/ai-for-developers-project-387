@@ -7,6 +7,7 @@
 - `mise run lint` — oxlint и проверка форматирования oxfmt
 - `mise run check` — все проверки, включая повторную генерацию и сверку OpenAPI и SDK. GitHub Actions на каждый push вызывает эту же команду
 - `mise run setup` — поставить git-хуки hk
+- `/oc` или `/opencode` в комментарии issue или pull request — вызов агента Cursor в GitHub Actions
 
 Перед завершением изменений `mise run check` должен завершаться без ошибок.
 
@@ -16,6 +17,9 @@
 - `server/` — API на Hono. Данные живут в памяти процесса
 - `web/` — Vite, React и TypeScript. `web/src/client` генерируется командой `npm run generate`, этот каталог руками не правят
 - `.github/workflows/hexlet-check.yml` не менять и не переименовывать
+- `.agents/skills/` — скиллы первого проекта, их читает агент на раннере
+- `docs/agents/` — настройки GitHub Issues, меток триажа и доменных документов
+- `scripts/run-cursor-agent.mjs` запускает локального агента Cursor SDK в каталоге репозитория
 
 ## Коммиты
 

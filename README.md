@@ -85,6 +85,18 @@ docker run --rm -e PORT=3000 -p 3000:3000 calendar
 
 Первый запрос после простоя отвечает дольше: бесплатный сервис в это время спит.
 
+## Агент в GitHub
+
+Вместо OpenCode CLI здесь работает агент Cursor: так можно обойтись без ключа OpenCode. Сценарии те же — ответ на команду в issue или pull request, чтение `docs/agents/` и скиллов первого проекта, правки в ветке и pull request.
+
+Воркфлоу `.github/workflows/cursor.yml` запускается на новый комментарий (`types: [created]`) в issue или pull request. Команды вызова: `/oc` и `/opencode`. Запускает агента только владелец, участник или коллаборатор. Комментарии ботов пропускаются. Pull request из чужого fork секреты не получает.
+
+Модель: `composer-2.5`. Ключ лежит в секрете `CURSOR_API_KEY`. На раннере ставится `@cursor/sdk` версии `1.6.1`, агент работает локально в checkout репозитория. Комментарии и issue публикуются через `GITHUB_TOKEN`. Ветки и pull request уходят через fine-grained токен `AGENT_GITHUB_TOKEN` с правами только на Contents и Pull requests.
+
+У задания агента права `contents: read`, `issues: write` и `pull-requests: write`. Тайм-аут 12 минут, параллельные запуски ограничены одним прогоном на номер issue или pull request.
+
+Результат — комментарий агента в issue или pull request и прогон во вкладке Actions. Если задача требует правок кода, агент открывает pull request.
+
 ## MCP Railway
 
 Проектный файл `.cursor/mcp.json` подключает MCP-сервер `https://mcp.railway.com`. Ключей в репозитории нет.

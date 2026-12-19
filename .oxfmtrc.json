@@ -7,6 +7,7 @@
     "package-lock.json",
     "mise.lock",
     ".mise/**",
-    ".github/workflows/hexlet-check.yml"
+    ".github/workflows/hexlet-check.yml",
+    ".agents/**"
   ]
 }
