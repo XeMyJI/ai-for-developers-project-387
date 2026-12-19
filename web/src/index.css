@@ -38,6 +38,24 @@
   line-height: 1.45;
 }
 
+:root[data-theme="light"] {
+  --color-bg: #f4f4f5;
+  --color-text: #08090c;
+  --color-text-muted: #5c5e68;
+  --color-border: #d5d6dc;
+  --color-surface: #ffffff;
+  --color-surface-raised: #eceef2;
+  --color-surface-badge: #e4e5eb;
+  --color-surface-input: #ffffff;
+  --color-border-input: #c8c9d0;
+  --color-text-disabled: #b0b2ba;
+  --color-surface-busy: #e6e7ec;
+  --color-text-busy: #6a6c75;
+  --color-on-brand: #08090c;
+
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -101,6 +119,25 @@ a {
 .nav a.active {
   color: var(--color-text);
   font-weight: 650;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
 }
 
 main {
@@ -446,6 +483,7 @@ textarea {
 input:focus-visible,
 textarea:focus-visible,
 .button:focus-visible,
+.theme-toggle:focus-visible,
 .calendar-head button:focus-visible,
 .actions a:focus-visible,
 .actions button:focus-visible,
@@ -488,6 +526,11 @@ textarea:focus-visible,
   .brand,
   .nav {
     gap: 12px;
+  }
+
+  .theme-toggle {
+    width: 32px;
+    height: 32px;
   }
 
   .panel {
