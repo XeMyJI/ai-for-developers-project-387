@@ -107,7 +107,9 @@ docker run --rm -e PORT=3000 -p 3000:3000 calendar
 
 Сначала воркфлоу собирает отчёт: доступность страниц и Lighthouse главной. Учебный прогон можно включить флагом `training_report`. Затем агент Cursor получает отчёт и инструкцию: сохранить вывод, найти существующие задачи и создать issue только по новой находке. Вместо `opencode run` здесь тот же сценарий выполняет Cursor, потому что в репозитории нет ключа OpenCode.
 
-Отчёт и вывод агента хранятся в артефакте `audit-report` прогона Actions и в Summary. В коммиты эти файлы не попадают: каталоги `report/` и `out/` указаны в `.gitignore`.
+Отчёт и вывод агента хранятся в артефакте `audit-report` прогона Actions, в Summary этого прогона и в задачах, созданных по находкам: [#9](https://github.com/XeMyJI/ai-for-developers-project-387/issues/9), [#10](https://github.com/XeMyJI/ai-for-developers-project-387/issues/10), [#11](https://github.com/XeMyJI/ai-for-developers-project-387/issues/11), [#12](https://github.com/XeMyJI/ai-for-developers-project-387/issues/12). В коммиты эти файлы не попадают: каталоги `report/` и `out/` указаны в `.gitignore`.
+
+Первый ручной прогон из main: [Actions run 51023286901](https://github.com/XeMyJI/ai-for-developers-project-387/actions/runs/51023286901). Повторный прогон: [Actions run 51023764375](https://github.com/XeMyJI/ai-for-developers-project-387/actions/runs/51023764375). При повторном запуске дубли задач не создавались.
 
 ## MCP Railway
 
