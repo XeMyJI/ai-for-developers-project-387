@@ -7,3 +7,5 @@ tsp-output
 /test-results/
 /playwright-report/
 /blob-report/
+/report/
+/out/
