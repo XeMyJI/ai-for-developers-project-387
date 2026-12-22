@@ -97,6 +97,8 @@ docker run --rm -e PORT=3000 -p 3000:3000 calendar
 
 Результат — комментарий агента в issue или pull request и прогон во вкладке Actions. Если задача требует правок кода, агент открывает pull request.
 
+Воркфлоу `.github/workflows/review.yml` запускается на каждый pull request из этого репозитория: `opened`, `synchronize` и `reopened`. Агент читает diff и связанный issue, код не меняет и оставляет комментарий авторевью. Повторный push в ту же ветку запускает ревью снова. Pull request из чужого fork секреты не получает.
+
 ## MCP Railway
 
 Проектный файл `.cursor/mcp.json` подключает MCP-сервер `https://mcp.railway.com`. Ключей в репозитории нет.
