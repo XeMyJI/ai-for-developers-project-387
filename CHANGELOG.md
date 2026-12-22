@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.2.0](https://github.com/XeMyJI/ai-for-developers-project-387/compare/calendar-v1.1.1...calendar-v1.2.0) (2026-12-22)
+
+
+### Features
+
+* **web:** let guests and the owner switch the theme ([01cd6c3](https://github.com/XeMyJI/ai-for-developers-project-387/commit/01cd6c3b8b04172f170a1cedbf9ee6791e6a0d01))
+* **web:** let guests and the owner switch the theme ([44e4d8c](https://github.com/XeMyJI/ai-for-developers-project-387/commit/44e4d8ce20ed3da41e397f0184b76a8e383c46e8)), closes [#5](https://github.com/XeMyJI/ai-for-developers-project-387/issues/5)
+
+
+### Bug Fixes
+
+* **web:** keep light-theme disabled days readable ([cbb4354](https://github.com/XeMyJI/ai-for-developers-project-387/commit/cbb4354e848b1dcf906f3dd7d3ae632997b41991)), closes [#3](https://github.com/XeMyJI/ai-for-developers-project-387/issues/3)
+
 ## [1.1.1](https://github.com/XeMyJI/ai-for-developers-project-386/compare/calendar-v1.1.0...calendar-v1.1.1) (2026-12-17)
 
 
