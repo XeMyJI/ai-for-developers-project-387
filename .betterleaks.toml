@@ -1,0 +1,12 @@
+title = "calendar"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Сгенерированные отчёты Playwright не являются исходниками репозитория"
+paths = [
+  '''(?:^|/)playwright-report(?:/.*)?$''',
+  '''(?:^|/)test-results(?:/.*)?$''',
+  '''(?:^|/)blob-report(?:/.*)?$''',
+]

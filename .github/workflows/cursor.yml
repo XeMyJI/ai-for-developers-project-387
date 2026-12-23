@@ -1,8 +1,11 @@
 name: cursor
+run-name: "cursor #${{ github.event.issue.number || github.event.pull_request.number }}"
 
 # Агент Cursor отвечает на команды /oc и /opencode в issue и pull request.
 # Запускает его только доверенный участник. Комментарии ботов и pull request
 # из недоверенного fork завершают задание до шага с секретами.
+# На один PR не больше MAX_RUNS допущенных запусков: бюджет считается
+# до вызова модели по истории Actions, при исчерпании модель не вызывается.
 on:
   # Агенту нужен issue_comment. Вызывающих ограничивает условие задания,
   # код чужого fork воркфлоу не запускает. Пересмотреть 2027-06-01.
@@ -12,6 +15,11 @@ on:
     types: [created]
 
 permissions: {}
+
+env:
+  MAX_RUNS: 3
+  TARGET: ${{ github.event.issue.number || github.event.pull_request.number }}
+  IS_PR: ${{ github.event.issue.pull_request != null || github.event.pull_request != null }}
 
 concurrency:
   group: cursor-${{ github.event.issue.number || github.event.pull_request.number }}
@@ -56,9 +64,45 @@ jobs:
           fi
           echo "proceed=$proceed" >> "$GITHUB_OUTPUT"
 
-  cursor:
+  budget:
     needs: gate
     if: needs.gate.outputs.proceed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      ok: ${{ steps.count.outputs.ok }}
+      used: ${{ steps.count.outputs.used }}
+    steps:
+      - name: Count admitted runs before the model
+        id: count
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$IS_PR" != "true" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "used=0" >> "$GITHUB_OUTPUT"
+            echo "issue #$TARGET: бюджет считается только для PR"
+            exit 0
+          fi
+          previous=$(gh api --paginate "repos/${{ github.repository }}/actions/workflows/cursor.yml/runs?per_page=100" \
+            --jq "[.workflow_runs[] | select(.display_title == \"cursor #$TARGET\" and .id != ${{ github.run_id }} and .conclusion != \"skipped\")] | length" \
+            | awk '{s+=$1} END {print s+0}')
+          used=$(( previous + ${{ github.run_attempt }} - 1 ))
+          echo "used=$used" >> "$GITHUB_OUTPUT"
+          if [ "$used" -ge "$MAX_RUNS" ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::PR #$TARGET: бюджет $MAX_RUNS запусков исчерпан ($used), модель не вызывается"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "PR #$TARGET: попытка $((used + 1)) из $MAX_RUNS"
+          fi
+
+  cursor:
+    needs: [gate, budget]
+    if: needs.gate.outputs.proceed == 'true' && needs.budget.outputs.ok == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -98,3 +142,37 @@ jobs:
           NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
           COMMENT_BODY: ${{ github.event.comment.body }}
         run: timeout -k 10s 420s node scripts/run-cursor-agent.mjs
+
+  report:
+    needs: [gate, budget, cursor]
+    if: |
+      always() &&
+      needs.gate.outputs.proceed == 'true' &&
+      needs.budget.result == 'success' &&
+      (needs.budget.outputs.ok != 'true' || needs.cursor.result != 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Report refusal without the model
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ needs.budget.outputs.ok }}
+          USED: ${{ needs.budget.outputs.used }}
+          RESULT: ${{ needs.cursor.result }}
+        run: |
+          if [ "$OK" != "true" ]; then
+            reason=limit_exhausted
+          elif [ "$RESULT" = "cancelled" ] || [ "$RESULT" = "failure" ]; then
+            reason=timeout
+          else
+            reason=agent_failed
+          fi
+          sha=$(gh api "repos/${{ github.repository }}/pulls/$TARGET" --jq .head.sha 2>/dev/null || echo "${{ github.sha }}")
+          logs="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body=$(printf '**Агент не выполнил команду: `%s`**\n\n- Запусков для #%s: %s из %s\n- SHA: `%s`\n- Логи: %s\n- Статус: **нужен человек**' \
+            "$reason" "$TARGET" "${USED:-?}" "$MAX_RUNS" "$sha" "$logs")
+          gh api "repos/${{ github.repository }}/issues/$TARGET/comments" -f body="$body" > /dev/null
+          echo "$body"
