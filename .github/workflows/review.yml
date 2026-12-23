@@ -1,7 +1,8 @@
 name: review
 
-# Независимое ревью каждого pull request. Код не меняет: агент только читает
-# diff и оставляет комментарий. Pull request из чужого fork секреты не получает.
+# Независимое ревью каждого pull request. Код не меняет: агент читает
+# REVIEW.md, diff и связанные issue и оставляет комментарий.
+# Pull request из чужого fork секреты не получает.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
