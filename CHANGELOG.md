@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/XeMyJI/ai-for-developers-project-387/compare/calendar-v1.2.1...calendar-v1.3.0) (2026-12-23)
+
+
+### Features
+
+* **web:** show booking timezone before slot selection ([daca462](https://github.com/XeMyJI/ai-for-developers-project-387/commit/daca4627fdc48be90c1470ced49705ac82693e82))
+
 ## [1.2.1](https://github.com/XeMyJI/ai-for-developers-project-387/compare/calendar-v1.2.0...calendar-v1.2.1) (2026-12-23)
 
 
