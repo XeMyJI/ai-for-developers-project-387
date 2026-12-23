@@ -29,10 +29,10 @@ Do not write a spec, do not create tickets, and do not start implementation.
 Do not close the issue.
 
 Check what the application already does. Recommend a category and a state.
-If information is missing, ask numbered questions and apply needs-triage and needs-info.
+Apply exactly one category label, bug or enhancement, and exactly one state label from docs/agents/triage-labels.md.
+If information is missing, ask numbered questions and apply needs-info.
 If the request is clear enough for a later spec, apply needs-triage and recommend to-spec as the next step.
 If it is a duplicate or already implemented, link the issue or code and recommend closing. Do not close it yourself.
-Apply exactly one category label, bug or enhancement, and the matching state labels from docs/agents/triage-labels.md.
 Create a missing triage label only if gh reports that it does not exist.
 
 Every comment posted during triage must start with:
