@@ -29,7 +29,7 @@ description = "Все проверки, та же команда, что в GitH
 run = [
   "npm run check",
   "jactionlint --shellcheck= .github/workflows/check.yml .github/workflows/release-please.yml .github/workflows/cursor.yml .github/workflows/review.yml .github/workflows/audit.yml .github/workflows/triage.yml",
-  "betterleaks dir .",
+  "betterleaks dir --config .betterleaks.toml .",
 ]
 
 [tasks.fix]
