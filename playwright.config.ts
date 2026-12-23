@@ -18,8 +18,10 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 60_000,
   workers: 1,
+  reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: origin,
+    trace: process.env.PW_TRACE === "on" ? "on" : "off",
     ...(bundledChromium() ? {} : { channel: "chrome" as const }),
   },
   webServer: {
