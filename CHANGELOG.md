@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/XeMyJI/ai-for-developers-project-387/compare/calendar-v1.2.0...calendar-v1.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ci:** apply one triage state label per issue ([a6af442](https://github.com/XeMyJI/ai-for-developers-project-387/commit/a6af44254ecd3c4dfe43f6a87a6f38fe205c751b))
+
 ## [1.2.0](https://github.com/XeMyJI/ai-for-developers-project-387/compare/calendar-v1.1.1...calendar-v1.2.0) (2026-12-22)
 
 
