@@ -42,6 +42,7 @@ export function BookPage() {
         <p className="muted">
           Нажмите на карточку, чтобы открыть календарь и выбрать удобный слот.
         </p>
+        <p className="time-zone">Часовой пояс: MSK</p>
       </article>
       {error ? <p className="error">{error}</p> : null}
       <div className="type-grid">
