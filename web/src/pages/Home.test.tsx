@@ -13,6 +13,7 @@ describe("главная страница", () => {
     );
 
     assert.match(html, /<h1>Calendar<\/h1>/);
+    assert.match(html, /Часовой пояс: Europe\/Moscow/);
     assert.match(html, /<a [^>]*href="\/book"[^>]*>[\s\S]*?Записаться/);
   });
 });

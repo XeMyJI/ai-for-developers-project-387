@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { getHost, meetingTypesList } from "../client/index.ts";
 import type { Host, MeetingType } from "../client/index.ts";
 import { HostAvatar } from "../components/Layout.tsx";
+import { TimeZoneNote } from "../components/TimeZoneNote.tsx";
 import { errorMessage } from "../format.ts";
 
 export function BookPage() {
@@ -42,6 +43,7 @@ export function BookPage() {
         <p className="muted">
           Нажмите на карточку, чтобы открыть календарь и выбрать удобный слот.
         </p>
+        <TimeZoneNote />
       </article>
       {error ? <p className="error">{error}</p> : null}
       <div className="type-grid">

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { TimeZoneNote } from "../components/TimeZoneNote.tsx";
 
 export function HomePage() {
   return (
@@ -9,6 +10,7 @@ export function HomePage() {
         <p className="lead">
           Запишитесь на встречу за минуту: выберите тип встречи и удобное время.
         </p>
+        <TimeZoneNote />
         <Link className="button" to="/book">
           Записаться <span aria-hidden="true">→</span>
         </Link>
