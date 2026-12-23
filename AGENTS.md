@@ -8,7 +8,8 @@
 - `mise run check` — все проверки, включая повторную генерацию и сверку OpenAPI и SDK. GitHub Actions на каждый push вызывает эту же команду
 - `mise run setup` — поставить git-хуки hk
 - `/oc` или `/opencode` в комментарии issue или pull request — вызов агента Cursor в GitHub Actions
-- каждый pull request из этого репозитория получает авторевью воркфлоу `.github/workflows/review.yml`
+- каждый pull request из этого репозитория получает авторевью воркфлоу `.github/workflows/review.yml` по критериям `REVIEW.md`
+- описание pull request заполняют по `.github/pull_request_template.md`: связи, проверки, риск и откат
 - воркфлоу `.github/workflows/audit.yml` раз в сутки проверяет живое приложение и передаёт отчёт агенту
 - новое обращение доверенного автора без меток `ready-for-agent` и `ready-for-human` разбирает воркфлоу `.github/workflows/triage.yml`
 
@@ -23,6 +24,8 @@
 - `.agents/skills/` — скиллы первого проекта, их читает агент на раннере
 - `docs/agents/` — настройки GitHub Issues, меток триажа и доменных документов
 - `scripts/run-cursor-agent.mjs` запускает локального агента Cursor SDK в каталоге репозитория
+- `REVIEW.md` — критерии ревью календаря для авторевью и человека
+- `.github/pull_request_template.md` — шаблон описания pull request
 - `scripts/run-cursor-review.mjs` запускает независимое ревью pull request
 - `scripts/collect-audit-report.mjs` собирает отчёт аудита, `scripts/run-cursor-audit.mjs` передаёт его агенту
 - `scripts/run-cursor-triage.mjs` запускает автотриаж нового issue
