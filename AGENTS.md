@@ -8,7 +8,8 @@
 - `mise run check` — все проверки, включая повторную генерацию и сверку OpenAPI и SDK. GitHub Actions на каждый push вызывает эту же команду
 - `mise run setup` — поставить git-хуки hk
 - `/oc` или `/opencode` в комментарии issue или pull request — вызов агента Cursor в GitHub Actions
-- на один pull request допускается не больше трёх запусков агента; четвёртый завершается `limit_exhausted` до вызова модели
+- на один pull request допускается не больше трёх попыток агента, включая Re-run; следующая завершается `limit_exhausted` до вызова модели
+- отказ агента в PR помечается `timeout`, `infra` или `agent_failed`: тайм-аут, сбой подготовки или отсутствие ключа, ошибка самого агента
 - каждый pull request из этого репозитория получает авторевью воркфлоу `.github/workflows/review.yml` по критериям `REVIEW.md`
 - описание pull request заполняют по `.github/pull_request_template.md`: связи, проверки, риск и откат
 - воркфлоу `.github/workflows/audit.yml` раз в сутки проверяет живое приложение и передаёт отчёт агенту
