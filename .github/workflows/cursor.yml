@@ -4,8 +4,8 @@ run-name: "cursor #${{ github.event.issue.number || github.event.pull_request.nu
 # Агент Cursor отвечает на команды /oc и /opencode в issue и pull request.
 # Запускает его только доверенный участник. Комментарии ботов и pull request
 # из недоверенного fork завершают задание до шага с секретами.
-# На один PR не больше MAX_RUNS допущенных запусков: бюджет считается
-# до вызова модели по истории Actions, при исчерпании модель не вызывается.
+# На один PR не больше MAX_RUNS допущенных попыток: бюджет складывает
+# run_attempt прошлых прогонов, включая Re-run, до вызова модели.
 on:
   # Агенту нужен issue_comment. Вызывающих ограничивает условие задания,
   # код чужого fork воркфлоу не запускает. Пересмотреть 2027-06-01.
@@ -88,7 +88,7 @@ jobs:
             exit 0
           fi
           previous=$(gh api --paginate "repos/${{ github.repository }}/actions/workflows/cursor.yml/runs?per_page=100" \
-            --jq "[.workflow_runs[] | select(.display_title == \"cursor #$TARGET\" and .id != ${{ github.run_id }} and .conclusion != \"skipped\")] | length" \
+            --jq "[.workflow_runs[] | select(.display_title == \"cursor #$TARGET\" and .id != ${{ github.run_id }} and .conclusion != \"skipped\") | .run_attempt] | add // 0" \
             | awk '{s+=$1} END {print s+0}')
           used=$(( previous + ${{ github.run_attempt }} - 1 ))
           echo "used=$used" >> "$GITHUB_OUTPUT"
@@ -109,30 +109,47 @@ jobs:
       contents: read
       issues: write
       pull-requests: write
+    outputs:
+      reason: ${{ steps.classify.outputs.reason }}
     steps:
       # Ветку и PR агент отправляет токеном из AGENT_GITHUB_TOKEN, поэтому на
       # его PR запускаются проверки репозитория.
       - name: Checkout repository
+        id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.AGENT_GITHUB_TOKEN }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        id: setup
         with:
           node-version: 24.x
 
       - name: Install Cursor SDK
+        id: sdk
         timeout-minutes: 2
         # SDK агента это инструмент раннера, а не зависимость приложения,
         # поэтому он ставится с закреплённой версией без записи в package.json.
         run: npm install --no-save --no-fund --no-audit @cursor/sdk@1.6.1 # jactionlint ignore=adhoc-packages
 
       - name: Configure git author
+        id: git
         run: |
           git config --global user.name "cursor-agent"
           git config --global user.email "cursor-agent@users.noreply.github.com"
 
+      - name: Check Cursor API key
+        id: key
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+        run: |
+          if [ -z "$CURSOR_API_KEY" ]; then
+            echo "CURSOR_API_KEY is missing"
+            exit 1
+          fi
+
       - name: Run Cursor agent
+        id: agent
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
           # Комментарии идут через GITHUB_TOKEN: события от него не запускают
@@ -141,7 +158,39 @@ jobs:
           AGENT_GITHUB_TOKEN: ${{ secrets.AGENT_GITHUB_TOKEN }}
           NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
           COMMENT_BODY: ${{ github.event.comment.body }}
-        run: timeout -k 10s 420s node scripts/run-cursor-agent.mjs
+        run: |
+          set +e
+          timeout -k 10s 420s node scripts/run-cursor-agent.mjs
+          code=$?
+          set -e
+          if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then
+            echo "timed_out=true" >> "$GITHUB_OUTPUT"
+          fi
+          exit "$code"
+
+      - name: Classify failure
+        id: classify
+        if: always() && (failure() || cancelled())
+        env:
+          CHECKOUT: ${{ steps.checkout.outcome }}
+          SETUP: ${{ steps.setup.outcome }}
+          SDK: ${{ steps.sdk.outcome }}
+          GITCFG: ${{ steps.git.outcome }}
+          KEY: ${{ steps.key.outcome }}
+          AGENT: ${{ steps.agent.outcome }}
+          TIMED_OUT: ${{ steps.agent.outputs.timed_out }}
+        run: |
+          if [ "$AGENT" = "cancelled" ] || [ "$TIMED_OUT" = "true" ]; then
+            reason=timeout
+          elif [ "$CHECKOUT" != "success" ] || [ "$SETUP" != "success" ] || [ "$SDK" != "success" ] || [ "$GITCFG" != "success" ] || [ "$KEY" != "success" ]; then
+            reason=infra
+          elif [ "$AGENT" = "failure" ]; then
+            reason=agent_failed
+          else
+            reason=infra
+          fi
+          echo "reason=$reason" >> "$GITHUB_OUTPUT"
+          echo "classified $reason"
 
   report:
     needs: [gate, budget, cursor]
@@ -162,11 +211,14 @@ jobs:
           OK: ${{ needs.budget.outputs.ok }}
           USED: ${{ needs.budget.outputs.used }}
           RESULT: ${{ needs.cursor.result }}
+          CURSOR_REASON: ${{ needs.cursor.outputs.reason }}
         run: |
           if [ "$OK" != "true" ]; then
             reason=limit_exhausted
-          elif [ "$RESULT" = "cancelled" ] || [ "$RESULT" = "failure" ]; then
+          elif [ "$RESULT" = "cancelled" ] || [ "$CURSOR_REASON" = "timeout" ]; then
             reason=timeout
+          elif [ "$CURSOR_REASON" = "infra" ]; then
+            reason=infra
           else
             reason=agent_failed
           fi
